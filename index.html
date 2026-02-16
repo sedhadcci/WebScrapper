@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🕷️ MiniScraper</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',-apple-system,sans-serif;background:#0d0d1a;color:#e2e8f0;min-height:100vh}
+.header{background:linear-gradient(135deg,#4f46e5,#7c3aed,#9333ea);padding:36px 24px;text-align:center}
+.header h1{font-size:28px;font-weight:800;color:white}
+.header p{color:rgba(255,255,255,.75);margin-top:6px;font-size:14px}
+.badges{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.12);color:rgba(255,255,255,.9);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.15)}
+.container{max-width:960px;margin:0 auto;padding:28px 20px}
+.card{background:#16162a;border-radius:16px;padding:24px;margin-bottom:20px;border:1px solid #2a2a45}
+label{font-size:11px;color:#8892a4;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;gap:12px;margin-top:12px}
+input[type=text]{flex:1;background:#0d0d1a;border:2px solid #2a2a45;border-radius:10px;padding:14px 16px;color:#e2e8f0;font-size:14px;font-family:inherit;outline:none;transition:border-color .2s}
+input[type=text]:focus{border-color:#7c6ff7}
+.btn-primary{background:linear-gradient(135deg,#4f46e5,#7c3aed);border:none;border-radius:10px;padding:14px 24px;color:white;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;min-width:150px}
+.btn-primary:disabled{background:#3d3d5c;cursor:not-allowed;opacity:.6}
+.hint{font-size:12px;color:#4d4d6a;margin-top:10px}
+.ex-btn{background:#16162a;border:1px solid #2a2a45;border-radius:6px;padding:3px 9px;color:#8892a4;font-size:11px;font-family:inherit;cursor:pointer;margin:0 3px}
+.ex-btn:hover{border-color:#7c6ff7;color:#a78bfa}
+.bar{height:3px;background:#2a2a45;border-radius:3px;margin-top:14px;overflow:hidden;display:none}
+.bar.on{display:block}
+.progress{height:100%;width:40%;background:linear-gradient(90deg,#4f46e5,#9333ea,#4f46e5);background-size:200%;border-radius:3px;animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{0%{margin-left:-40%}100%{margin-left:100%}}
+.error-box{background:#2d1b1b;border:1px solid #5c1a1a;border-radius:10px;padding:13px 16px;margin-bottom:16px;color:#fca5a5;display:none}
+.info-bar{background:#16162a;border-radius:12px;padding:14px 18px;margin-bottom:18px;border:1px solid #2a2a45;align-items:center;gap:12px;display:none}
+.info-title{font-weight:700;color:#a78bfa;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.chip{background:rgba(124,111,247,.1);border:1px solid rgba(124,111,247,.2);border-radius:7px;padding:3px 9px;font-size:11px;color:#a78bfa;font-weight:600;white-space:nowrap}
+.grid{display:grid;grid-template-columns:280px 1fr;gap:18px}
+.section-label{font-size:11px;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.item{background:#16162a;border:1px solid #2a2a45;border-radius:10px;padding:11px 14px;margin-bottom:7px;cursor:pointer;display:flex;align-items:center;gap:9px;transition:all .15s;user-select:none}
+.item:hover{border-color:#3d3d5c}
+.item.active{background:rgba(124,111,247,.08);border-color:#7c6ff7}
+.item input[type=checkbox]{width:15px;height:15px;accent-color:#7c6ff7;flex-shrink:0;cursor:pointer}
+.item-icon{font-size:16px;flex-shrink:0}
+.item-name{font-weight:600;font-size:12px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.active .item-name{color:#a78bfa}
+.item-ct{font-size:11px;color:#6b7280}
+.btn-all{width:100%;background:transparent;border:1px solid #2a2a45;border-radius:9px;padding:9px;color:#6b7280;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;margin-bottom:6px}
+.btn-all:hover{border-color:#3d3d5c;color:#e2e8f0}
+.btn-export{width:100%;background:linear-gradient(135deg,#059669,#10b981);border:none;border-radius:10px;padding:13px;color:white;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
+.btn-export:disabled{background:#16162a;border:1px solid #2a2a45;color:#4d4d6a;cursor:not-allowed}
+.export-hint{font-size:11px;color:#4d4d6a;text-align:center;margin-top:7px}
+.preview{background:#16162a;border-radius:14px;border:1px solid #2a2a45;overflow:hidden;min-height:280px}
+.preview-head{padding:15px 18px;border-bottom:1px solid #2a2a45;display:flex;align-items:center;gap:10px}
+.preview-title{font-weight:700;color:#a78bfa;font-size:14px}
+.preview-sub{font-size:11px;color:#6b7280;margin-top:2px}
+.preview-body{padding:18px;max-height:480px;overflow-y:auto}
+.preview-body::-webkit-scrollbar{width:5px}
+.preview-body::-webkit-scrollbar-thumb{background:#2a2a45;border-radius:3px}
+.t-item{padding:9px 12px;background:#0d0d1a;border-radius:8px;margin-bottom:7px;font-size:13px;color:#cbd5e1;line-height:1.5;border:1px solid #1e1e35}
+.num{color:#3d3d5c;margin-right:7px;font-size:11px}
+.more-msg{text-align:center;color:#4d4d6a;font-size:12px;padding:10px;font-style:italic}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:8px 12px;background:#0d0d1a;color:#8892a4;text-align:left;font-weight:700;font-size:11px;text-transform:uppercase;border-bottom:1px solid #2a2a45;white-space:nowrap}
+td{padding:8px 12px;color:#cbd5e1;border-bottom:1px solid rgba(30,30,53,.5);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:hover td{background:rgba(124,111,247,.04)}
+.empty-state{text-align:center;padding:60px 20px;color:#3d3d5c}
+.empty-icon{font-size:52px;margin-bottom:14px;opacity:.6}
+.empty-title{font-size:17px;font-weight:700;color:#6b7280;margin-bottom:8px}
+.empty-sub{font-size:13px;color:#3d3d5c;line-height:1.6}
+.examples{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.preview-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;color:#3d3d5c;gap:10px;font-size:13px}
+footer{text-align:center;color:#2d2d4a;font-size:12px;margin-top:40px;padding-bottom:28px;line-height:1.8}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.row{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="font-size:42px;margin-bottom:8px">🕷️</div>
+  <h1>MiniScraper</h1>
+  <p>Analyse n'importe quel site et exporte ses données en CSV</p>
+  <div class="badges">
+    <span class="badge">✨ Gratuit</span>
+    <span class="badge">📦 Rien à installer</span>
+    <span class="badge">🚀 Export CSV</span>
+    <span class="badge">🔍 Détection auto</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- URL INPUT -->
+  <div class="card">
+    <label>🔗 URL du site à analyser</label>
+    <div class="row">
+      <input type="text" id="url" placeholder="https://exemple.com"
+        oninput="document.getElementById('errBox').style.display='none'"
+        onkeydown="if(event.key==='Enter')go()">
+      <button class="btn-primary" id="btnGo" onclick="go()">🔍 Analyser</button>
+    </div>
+    <div class="hint">
+      Exemples :
+      <button class="ex-btn" onclick="document.getElementById('url').value='https://books.toscrape.com'">📚 books.toscrape.com</button>
+      <button class="ex-btn" onclick="document.getElementById('url').value='https://quotes.toscrape.com'">💬 quotes.toscrape.com</button>
+      <button class="ex-btn" onclick="document.getElementById('url').value='https://fr.wikipedia.org/wiki/Paris'">📖 Wikipedia</button>
+    </div>
+    <div class="bar" id="bar"><div class="progress"></div></div>
+  </div>
+
+  <div class="error-box" id="errBox"></div>
+
+  <!-- PAGE INFO -->
+  <div class="info-bar" id="infoBar">
+    <span style="font-size:20px;flex-shrink:0">✅</span>
+    <div class="info-title" id="infoTitle"></div>
+    <div class="chip" id="chipTypes"></div>
+    <div class="chip" id="chipItems"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" style="display:none">
+    <div class="grid">
+      <div>
+        <div class="section-label">📂 Données détectées</div>
+        <div id="elemList"></div>
+        <button class="btn-all" onclick="toggleAll()">☑️ Tout sélect. / désélect.</button>
+        <button class="btn-export" id="btnExp" onclick="doExport()" disabled>
+          📥 Exporter en CSV <span id="expCt">(0)</span>
+        </button>
+        <div class="export-hint">Compatible Excel &amp; Google Sheets</div>
+      </div>
+      <div class="preview" id="previewPanel">
+        <div class="preview-placeholder">
+          <span style="font-size:38px;opacity:.4">👈</span>
+          <span>Clique sur une catégorie pour prévisualiser</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">🌐</div>
+    <div class="empty-title">Prêt à analyser</div>
+    <div class="empty-sub">Entre une URL ci-dessus et clique sur <strong>Analyser</strong>.<br>
+      MiniScraper détectera automatiquement tout ce qui est extractible.</div>
+    <div class="examples">
+      <button class="ex-btn" onclick="document.getElementById('url').value='https://books.toscrape.com'">📚 books.toscrape.com</button>
+      <button class="ex-btn" onclick="document.getElementById('url').value='https://quotes.toscrape.com'">💬 quotes.toscrape.com</button>
+      <button class="ex-btn" onclick="document.getElementById('url').value='https://fr.wikipedia.org/wiki/Paris'">📖 Wikipedia Paris</button>
+    </div>
+  </div>
+
+  <footer>
+    🕷️ MiniScraper · Hébergé sur GitHub Pages · Gratuit &amp; Open Source<br>
+    Respecte les CGU des sites · Usage personnel uniquement
+  </footer>
+</div>
+
+<script>
+// ── État global ──
+let EL = {}, SEL = new Set(), ACTIVE = null;
+
+// ── Helpers ──
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function absUrl(href, base) {
+  try { return new URL(href, base).href; } catch { return href; }
+}
+function setLoad(on) {
+  document.getElementById('btnGo').disabled = on;
+  document.getElementById('btnGo').textContent = on ? '⏳ Analyse...' : '🔍 Analyser';
+  document.getElementById('bar').className = 'bar' + (on ? ' on' : '');
+}
+function showErr(m) {
+  const e = document.getElementById('errBox');
+  e.textContent = '⚠️ ' + m;
+  e.style.display = 'block';
+}
+function updExport() {
+  document.getElementById('btnExp').disabled = !SEL.size;
+  document.getElementById('expCt').textContent = `(${SEL.size})`;
+}
+
+// ── Détection des éléments ──
+function detect(doc, base) {
+  const R = {};
+
+  // Titres H1-H4
+  [['h1','🏷️'],['h2','📝'],['h3','✏️'],['h4','🔤']].forEach(([tag, icon]) => {
+    const items = [...doc.querySelectorAll(tag)]
+      .map(e => e.textContent.trim())
+      .filter(t => t && t.length < 300);
+    const unique = [...new Set(items)];
+    if (unique.length) R[`Titres ${tag.toUpperCase()}`] = { icon, type:'text', data: unique.slice(0,60) };
+  });
+
+  // Paragraphes
+  const paras = [...doc.querySelectorAll('p')]
+    .map(e => e.textContent.trim())
+    .filter(t => t.length > 50 && t.length < 2000);
+  if (paras.length) R['Paragraphes'] = { icon:'📄', type:'text', data: paras.slice(0,40) };
+
+  // Liens
+  const links = [], seenLinks = new Set();
+  [...doc.querySelectorAll('a[href]')].forEach(a => {
+    const href = a.getAttribute('href'), text = a.textContent.trim();
+    if (!text || href.startsWith('#') || href.startsWith('javascript')) return;
+    const full = absUrl(href, base);
+    if (seenLinks.has(full)) return;
+    seenLinks.add(full);
+    links.push({ 'Texte': text, 'URL': full });
+  });
+  if (links.length) R['Liens'] = { icon:'🔗', type:'table', data: links.slice(0,60) };
+
+  // Images
+  const images = [], seenImgs = new Set();
+  [...doc.querySelectorAll('img[src]')].forEach(img => {
+    const src = absUrl(img.getAttribute('src'), base);
+    if (seenImgs.has(src)) return;
+    seenImgs.add(src);
+    images.push({ 'Alt': img.getAttribute('alt') || '', 'URL': src });
+  });
+  if (images.length) R['Images'] = { icon:'🖼️', type:'table', data: images.slice(0,60) };
+
+  // Prix
+  const priceEls = doc.querySelectorAll('[class*="price"],[class*="prix"],[class*="cost"],[class*="tarif"],[class*="amount"],[data-price]');
+  let prices = [...priceEls].map(e => e.textContent.trim()).filter(Boolean);
+  if (!prices.length) {
+    const bt = doc.body?.textContent || '';
+    prices = [...new Set((bt.match(/[\$€£¥₹]\s*[\d\s,.']+|\d[\d\s,.']*\s*[\$€£¥₹]/g) || [])
+      .map(s => s.trim()).filter(s => s.length < 15))];
+  }
+  if (prices.length) R['Prix'] = { icon:'💰', type:'text', data: [...new Set(prices)].slice(0,60) };
+
+  // Emails
+  const bodyText = doc.body?.textContent || '';
+  const emails = [...new Set(bodyText.match(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g) || [])];
+  if (emails.length) R['Emails'] = { icon:'📧', type:'text', data: emails.slice(0,60) };
+
+  // Tableaux HTML
+  [...doc.querySelectorAll('table')].slice(0,6).forEach((tbl, i) => {
+    const ths = [...tbl.querySelectorAll('th')].map(t => t.textContent.trim());
+    const rows = [];
+    [...tbl.querySelectorAll('tr')].forEach(tr => {
+      const cols = [...tr.querySelectorAll('td')].map(td => td.textContent.trim());
+      if (!cols.length) return;
+      const obj = {};
+      cols.forEach((c, j) => { obj[ths[j] || `Col ${j+1}`] = c; });
+      rows.push(obj);
+    });
+    if (rows.length) R[`Tableau ${i+1}`] = { icon:'📊', type:'table', data: rows.slice(0,80) };
+  });
+
+  // Listes
+  [...doc.querySelectorAll('ul, ol')].slice(0,5).forEach((ul, i) => {
+    const items = [...ul.querySelectorAll('li')].map(li => li.textContent.trim()).filter(t => t.length > 1);
+    if (items.length > 2) R[`Liste ${i+1}`] = { icon:'📋', type:'text', data: items.slice(0,60) };
+  });
+
+  // Méta-données
+  const meta = [];
+  const titleEl = doc.querySelector('title');
+  if (titleEl) meta.push('Titre : ' + titleEl.textContent.trim());
+  ['description','keywords','author','og:title','og:description','og:site_name'].forEach(name => {
+    const el = doc.querySelector(`meta[name="${name}"], meta[property="${name}"]`);
+    if (el?.getAttribute('content')) meta.push(`${name} : ${el.getAttribute('content')}`);
+  });
+  if (meta.length) R['Méta-données'] = { icon:'ℹ️', type:'text', data: meta };
+
+  return R;
+}
+
+// ── Analyser ──
+async function go() {
+  let url = document.getElementById('url').value.trim();
+  if (!url) return;
+  if (!url.startsWith('http')) url = 'https://' + url;
+
+  setLoad(true);
+  document.getElementById('errBox').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('infoBar').style.display = 'none';
+  document.getElementById('emptyState').style.display = 'none';
+  EL = {}; SEL.clear(); ACTIVE = null;
+
+  try {
+    const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+    const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(20000) });
+    if (!res.ok) throw new Error('Proxy indisponible. Réessaie dans quelques secondes.');
+    const json = await res.json();
+    if (!json.contents) throw new Error('Site inaccessible ou bloque les requêtes automatiques.');
+
+    const doc = new DOMParser().parseFromString(json.contents, 'text/html');
+    const origin = new URL(url).origin;
+
+    EL = detect(doc, origin);
+    const keys = Object.keys(EL);
+
+    if (!keys.length) {
+      showErr('Aucune donnée détectée. Ce site utilise peut-être du JavaScript dynamique (essaie un autre site).');
+      document.getElementById('emptyState').style.display = 'block';
+      return;
+    }
+
+    SEL = new Set(keys);
+    const totalItems = keys.reduce((a, k) => a + EL[k].data.length, 0);
+    const pageTitle = doc.querySelector('title')?.textContent || url;
+
+    document.getElementById('infoTitle').textContent = pageTitle;
+    document.getElementById('chipTypes').textContent = keys.length + ' catégories';
+    document.getElementById('chipItems').textContent = totalItems + ' éléments';
+    document.getElementById('infoBar').style.display = 'flex';
+
+    renderList();
+    document.getElementById('results').style.display = 'block';
+    showPreview(keys[0]);
+
+  } catch (e) {
+    showErr(e.name === 'TimeoutError' ? 'Délai dépassé. Site trop lent ou inaccessible.' : (e.message || 'Erreur inconnue.'));
+    document.getElementById('emptyState').style.display = 'block';
+  } finally {
+    setLoad(false);
+  }
+}
+
+// ── Rendu liste ──
+function renderList() {
+  const list = document.getElementById('elemList');
+  list.innerHTML = '';
+  Object.entries(EL).forEach(([k, el]) => {
+    const d = document.createElement('div');
+    d.className = 'item' + (ACTIVE === k ? ' active' : '');
+    d.id = 'i_' + btoa(encodeURIComponent(k)).replace(/=/g,'');
+    d.onclick = () => showPreview(k);
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.className = 'item-checkbox';
+    cb.checked = SEL.has(k);
+    cb.onclick = e => { e.stopPropagation(); toggleKey(k); };
+
+    const icon = document.createElement('span');
+    icon.className = 'item-icon';
+    icon.textContent = el.icon;
+
+    const info = document.createElement('div');
+    info.style.cssText = 'flex:1;min-width:0';
+    info.innerHTML = `<div class="item-name">${esc(k)}</div><div class="item-ct">${el.data.length} élément${el.data.length > 1 ? 's' : ''}</div>`;
+
+    d.appendChild(cb);
+    d.appendChild(icon);
+    d.appendChild(info);
+    list.appendChild(d);
+  });
+  updExport();
+}
+
+function toggleKey(k) {
+  SEL.has(k) ? SEL.delete(k) : SEL.add(k);
+  const id = 'i_' + btoa(encodeURIComponent(k)).replace(/=/g,'');
+  const cb = document.querySelector(`#${id} input[type=checkbox]`);
+  if (cb) cb.checked = SEL.has(k);
+  updExport();
+}
+
+function toggleAll() {
+  SEL.size === Object.keys(EL).length ? SEL.clear() : SEL = new Set(Object.keys(EL));
+  renderList();
+  if (ACTIVE) showPreview(ACTIVE);
+}
+
+// ── Aperçu ──
+function showPreview(k) {
+  ACTIVE = k;
+  document.querySelectorAll('.item').forEach(d => d.classList.remove('active'));
+  const id = 'i_' + btoa(encodeURIComponent(k)).replace(/=/g,'');
+  document.getElementById(id)?.classList.add('active');
+
+  const el = EL[k];
+  const preview = el.data.slice(0, 15);
+  const more = el.data.length - preview.length;
+  let body = '';
+
+  if (el.type === 'table' && el.data.length) {
+    const headers = Object.keys(el.data[0]);
+    body = `<div class="tbl-wrap"><table>
+      <thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${preview.map(row =>
+        `<tr>${headers.map(h => `<td title="${esc(String(row[h]||''))}">${esc(String(row[h]||''))}</td>`).join('')}</tr>`
+      ).join('')}</tbody>
+    </table></div>`;
+  } else {
+    body = preview.map((t, i) =>
+      `<div class="t-item"><span class="num">#${i+1}</span>${esc(String(t))}</div>`
+    ).join('');
+  }
+
+  if (more) body += `<div class="more-msg">… et ${more} autre${more > 1 ? 's' : ''} (tous inclus dans l'export)</div>`;
+
+  document.getElementById('previewPanel').innerHTML = `
+    <div class="preview-head">
+      <span style="font-size:20px">${el.icon}</span>
+      <div>
+        <div class="preview-title">${esc(k)}</div>
+        <div class="preview-sub">${el.data.length} élément${el.data.length > 1 ? 's' : ''} · aperçu des 15 premiers</div>
+      </div>
+    </div>
+    <div class="preview-body">${body}</div>`;
+}
+
+// ── Export CSV ──
+function doExport() {
+  if (!SEL.size) return;
+  let csv = '\uFEFF'; // BOM pour Excel
+  SEL.forEach(k => {
+    const el = EL[k]; if (!el) return;
+    csv += `"=== ${k} ==="\n`;
+    if (el.type === 'table' && el.data.length) {
+      const hs = Object.keys(el.data[0]);
+      csv += hs.map(h => `"${h.replace(/"/g,'""')}"`).join(';') + '\n';
+      el.data.forEach(row => {
+        csv += hs.map(h => `"${String(row[h] || '').replace(/"/g,'""')}"`).join(';') + '\n';
+      });
+    } else {
+      el.data.forEach(t => { csv += `"${String(t).replace(/"/g,'""')}"\n`; });
+    }
+    csv += '\n';
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8;' }));
+  a.download = 'miniscraper_export.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+</script>
+</body>
+</html>
